@@ -1,6 +1,6 @@
 # Validation record
 
-Recorded 2026-11-09 for the public-source 0.2.0 candidate. Results below were
+Recorded 2026-12-29 for the public-source 0.2.0 candidate. Results below were
 observed locally using the development environment created on 2026-10-31. For remote results on the revision
 being reviewed, inspect the
 [CI workflow](https://github.com/andrebarrocas/partitionguard/actions/workflows/ci.yml?query=branch%3Amain).
@@ -8,12 +8,13 @@ Its `test-results-python-*` artifacts contain JUnit test results and coverage.
 
 ## Complete suite
 
-**346 passed, 3 skipped in 46.12 seconds.** Statement coverage is
-**90.4%** (2287 of 2529 statements).
+**372 passed, 3 skipped in 29.72 seconds.** Statement coverage is
+**90.7%** (2546 of 2808 statements).
 This is statement coverage, not a claim of exhaustive behavior coverage.
-The minimum direct dependency profile passed 346 tests with the same three
-skips in 43.49 seconds. The separate previous-wheel rehearsal passed all
-three backends in 20.13 seconds. See [supported environments](supported-environments.md).
+The minimum direct dependency profile passed 372 tests with the same three
+skips in 26.36 seconds. The separate previous-wheel rehearsal passed all
+three backends in 8.39 seconds. These are individual observations, not benchmark
+comparisons. See [supported environments](supported-environments.md).
 The security tests use real SSH signatures, including run/canary replay rejection
 and restoring private signed approval evidence from a checked snapshot.
 Independent security sign-off is still outstanding.
@@ -56,6 +57,17 @@ single tested local environment.
 
 ## Additional checks performed
 
+- Twenty-six new diagnostic cases cover offline/human/JSON output, actual
+  DuckDB/PostgreSQL/Delta interruption and recovery, the commit/checkpoint gap,
+  live corruption without changing recorded COMPLETE, original baseline/runtime/
+  target mismatch, approvals/canary/pause gates, query failures, filtered errors,
+  real pending SQLite WAL, legacy/future ledger versions, symlink refusal and
+  byte/mode/mtime preservation. The separate upgrade rehearsal diagnoses each
+  actual 0.1.0 ledger without migrating it before the normal upgrade/recovery.
+- The crash demo now runs doctor after the commit gap and before persisting a
+  corruption finding. Both filtered JSON diagnostics are included in CI's
+  `migration-evidence` artifact. The regenerated recovery tutorial executes doctor
+  before explicit resume. See [recovery diagnostics](recovery-diagnostics.md).
 - Thirty-three operational-control regressions cover verified canaries,
   hash-linked continuation approval, crash-before-review recovery, mandatory full
   final policy, cross-process pause requests, SIGINT/SIGTERM on DuckDB/PostgreSQL,
@@ -91,6 +103,8 @@ single tested local environment.
   and both passing/failing CI plans without DuckDB, PostgreSQL, Delta or AWS SDKs.
 - The newly built wheel also exports HTML evidence from an existing ledger in
   that core-only environment without any database SDK installed.
+- Its offline doctor also reads an existing COMPLETE ledger without optional
+  SDKs or source changes and correctly reports unknown live conditions (exit 4).
 - The benchmark script ran on synthetic 1,000/10,000-row tables. Raw results and
   methodology are in `benchmarks/`; no production throughput or Rust speedup is claimed.
 
@@ -109,8 +123,10 @@ then inspect their metadata, license, CLI entry point, shipped engine and
 exclusion of generated data.
 
 The earlier 2026-10-31 full-suite result was 268 passed, 3 skipped, with 89.4%
-statement coverage. The current result includes the additional crash/report tests;
-timings are individual observations, not performance comparisons.
+statement coverage. The 2026-11-09 result was 346 passed, 3 skipped in 46.12
+seconds, with 90.4% statement coverage; its minimum profile passed in 43.49
+seconds and three-backend upgrade rehearsal in 20.13 seconds. These remain
+historical observations, not performance comparisons.
 
 The three 2026-11-08 implementation checkpoints were 293 passed (infrastructure),
 302 passed (concurrency), and 335 passed (operational controls), each with the same

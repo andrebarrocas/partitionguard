@@ -24,6 +24,8 @@ a PyPI package or tagged release has not been published. The original working na
   plan approval to a destination, source fingerprint and runtime versions.
 - Recover from a failed action or a crash between a target commit and its local
   checkpoint. Reconcile completed work and replay deterministic assignments.
+- Diagnose interrupted runs with read-only `doctor` checks before choosing a
+  recovery workflow; live target checks require an explicit option.
 - Require source stability, schema, row counts, keys, conversion parity, partition
   completeness and every declared verification check before `COMPLETE`.
 - Inspect an append-only, hash-linked SQLite audit trail, including failed attempts.
@@ -96,6 +98,20 @@ silently. Successful earlier partitions remain committed; this is at-least-once
 replay of idempotent assignments, not cross-system exactly-once execution or
 automatic rollback. See [recovery tutorial](docs/tutorials/04-recovery.md).
 
+Inspect recovery conditions without changing the ledger or dataset:
+
+```sh
+partitionguard doctor plan.json --ledger tutorial-ledger.sqlite
+partitionguard doctor plan.json --ledger tutorial-ledger.sqlite \
+  --check-target --connection tutorial.duckdb --json
+```
+
+Offline inspection returns an inconclusive assessment until live conditions are
+checked. Live diagnostics identify source drift, target/runtime mismatch,
+checkpoint gaps and failing policy; they never authorize or perform recovery.
+See [recovery diagnostics](docs/recovery-diagnostics.md) for observations, exit
+codes, snapshot limits and the tested crash demonstration.
+
 ## Share migration evidence
 
 For canary approval, durable pause/continuation, cooperative cancellation and
@@ -158,10 +174,12 @@ because a SQL update succeeded. [Verification reference](docs/verification-refer
 Date predicates and row caps bound the logical workload and fetched data, not
 physical bytes scanned. SQL engines may scan a larger table without suitable
 layout/indexes. Delta updates can rewrite files in selected partitions. Exact
-source fingerprints consume memory proportional to bounded rows and are not a
-large-scale streaming verifier. [Measured benchmark](benchmarks/README.md)
+source fingerprints use bounded local sorting and temporary storage; they are
+not an uncapped distributed verifier. [Measured benchmark](benchmarks/README.md)
 
-Operator names are supplied assertions, not authenticated approvals. Local hash
+Standalone approval labels and executor names are supplied assertions. In a
+protected runner, [controlled approvals](docs/controlled-approvals.md) verify SSH
+reviewer signatures over the exact prepared run and scope. Local hash
 chains detect accidental edits; a privileged administrator can rewrite a ledger
 and its hashes. Source writers must remain frozen. Local file/advisory locks do
 not establish a distributed fence against arbitrary external writers. See
@@ -191,20 +209,26 @@ Independent security review and deployment provisioning remain release gates.
 
 ## Verification results
 
-Local verification on **2026-11-09**, with PostgreSQL enabled:
+Local verification on **2026-12-29**, with PostgreSQL enabled:
 
 | Check | Result |
 | --- | --- |
-| Complete test suite | 346 passed, 3 backend-specific skips |
-| Statement coverage | 90.4% |
-| Minimum supported direct dependencies | 346 passed, same 3 expected skips |
+| Complete test suite | 372 passed, 3 backend-specific skips |
+| Statement coverage | 90.7% |
+| Minimum supported direct dependencies | 372 passed, same 3 expected skips |
 | 0.1.0 → 0.2.0 upgrade rehearsal | DuckDB, PostgreSQL and Delta recovered without rebaselining |
+| Recovery diagnostics | Read-only observations before resume, after corruption, and on previous-version ledgers passed |
 | Documented tutorials | All 7 executed successfully |
 | Crash/recovery/report demonstration | SIGKILL, fresh-process recovery, corruption detection and repair passed |
 | Controlled execution | Verified canary, exact-plan continuation approval, durable pause and full-policy completion passed |
 | Wheel and source distribution | Build and strict publication validation passed |
 | Code quality and documentation | Lint, formatting and strict documentation build passed |
 
+Twenty-six diagnostic regression cases cover read-only recovery observations,
+commit gaps, source/runtime/target drift, canary and approval gates, unknown
+queries, secret filtering, WAL snapshots, symlink refusal and unchanged ledgers
+across all three storage adapters. The upgrade rehearsal additionally checks
+diagnostics against the previous wheel's ledger without changing its schema.
 Thirty-three operational-control cases cover canary review, final-policy
 enforcement, crash gaps, pause requests, signals, budgets, database timeouts,
 legacy plan compatibility and evidence filtering.

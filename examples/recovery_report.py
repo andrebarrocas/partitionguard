@@ -118,6 +118,14 @@ def demonstrate(folder):
     assert state["status"] == "RUNNING"
     assert len(state["checkpoints"]) == 1
     record("SIGKILL after target commit: RUNNING; backfill checkpoint absent")
+    diagnostic = cli("doctor", *connection, "--check-target", "--json")
+    observation = json.loads(diagnostic)
+    assert observation["next_step"]["code"] == "RESUME_RECONCILIATION"
+    assert any(a["observation"] == "REPLAY_IDEMPOTENT" for a in observation["actions"])
+    (folder / "interrupted-doctor.json").write_text(diagnostic, encoding="utf-8")
+    record(
+        f"Doctor after commit gap: {observation['next_step']['code']}; uncheckpointed assignment identified"
+    )
     execution = [
         *connection,
         "--execute",
@@ -150,6 +158,17 @@ def demonstrate(folder):
 
     with duckdb.connect(str(folder / "data.duckdb")) as connection_db:
         connection_db.execute("UPDATE shipment_events SET carrier_code_v2=999 WHERE event_id=1")
+    diagnostic = cli("doctor", *connection, "--check-target", "--json", expected=6)
+    observation = json.loads(diagnostic)
+    assert observation["next_step"]["code"] == "RECORD_VERIFICATION_FAILURE"
+    assert (
+        json.loads(cli("status", "plan.json", "--ledger", "ledger.sqlite", "--json"))["status"]
+        == "COMPLETE"
+    )
+    (folder / "corruption-doctor.json").write_text(diagnostic, encoding="utf-8")
+    record(
+        f"Doctor after corruption: {observation['next_step']['code']}; recorded COMPLETE state unchanged (exit 6)"
+    )
     verification = json.loads(cli("verify", *connection, "--json", expected=5))
     assert verification["passed"] is False
     record("Deliberate target corruption: verification failed (exit 5)")

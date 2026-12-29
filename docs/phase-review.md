@@ -33,9 +33,9 @@ Full-suite results, tested runtime versions, package/document build results, and
 
 The initial executor completes an explicitly additive, bounded stage. It cannot honestly complete an in-place rename, dropped field, consumer deployment, writer dual-write rollout, partition-layout rewrite, destructive retirement, or whole distributed migration. Plans for unsupported physical changes are blocked. A useful verified replacement representation is the release's executable result.
 
-Quality checks cover counts, fingerprints, required schema, partition coverage, conversion parity, keys, nulls/enums, numeric ranges, aggregate tolerances, freshness, and restricted scalar SQL. They do not prove arbitrary business semantics or all statistical distributions. Source evidence reads and sorts bounded rows in memory; production-scale throughput is not established.
+Quality checks cover counts, fingerprints, required schema, partition coverage, conversion parity, keys, nulls/enums, numeric ranges, aggregate tolerances, freshness, and restricted scalar SQL. They do not prove arbitrary business semantics or all statistical distributions. Source verification uses bounded-memory sort runs and private scratch; production-scale throughput beyond the measured workloads is not established.
 
-The local ledger is neither an authenticated approval service nor administrator-proof evidence storage. Cooperative target locks do not exclude arbitrary external writers. A source freeze acknowledgement is operational responsibility, supported by drift checks rather than proof that every external writer stopped.
+Controlled mode verifies SSH reviewer receipts under an externally administered protected runner. Standalone approval and executor labels remain self-reported, and the local ledger is not administrator-proof evidence storage. Cooperative target locks do not exclude arbitrary external writers. A source freeze acknowledgement is operational responsibility, supported by drift checks rather than proof that every external writer stopped.
 
 Plugins are trusted Python. Contract/storage/lineage/execution/verification/catalog/query extension roles are discoverable interfaces; having a role does not imply every possible third-party backend is implemented. Compatibility profiles are explicit plugin-author claims and need their own conformance tests.
 

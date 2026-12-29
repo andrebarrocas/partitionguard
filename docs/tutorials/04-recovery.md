@@ -68,6 +68,24 @@ Actual output:
 ```
 
 ```sh
+$ partitionguard doctor plan.json --ledger ledger.sqlite --check-target --connection data.duckdb --json
+```
+
+Selected fields from actual JSON output:
+
+```text
+{
+  "assessment": "OBSERVED_CONSISTENT",
+  "recorded_status": "FAILED",
+  "checkpoint_counts": {
+    "recorded": 2,
+    "total": 4
+  },
+  "next_step": "RESUME_RECONCILIATION"
+}
+```
+
+```sh
 $ partitionguard migrate plan.json --connection data.duckdb --ledger ledger.sqlite --execute --operator tutorial --maintenance-window --json --resume
 ```
 

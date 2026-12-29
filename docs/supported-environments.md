@@ -82,15 +82,17 @@ PARTITIONGUARD_REQUIRE_INFRA=1 python -m pytest tests/upgrade_rehearsal.py
 ```
 
 Each adapter's previous controller prepares, approves, writes and stops at a
-verified canary. The 0.2.0 controller reopens the original ledger and approves
-continuation, then resumes the same plan. The test compares the original
+verified canary. The 0.2.0 doctor first inspects the original ledger and live
+target, identifies the continuation gate, and leaves its bytes and version-0
+schema unchanged. The controller then opens it normally, approves continuation,
+and resumes the same plan. The test compares the original
 baseline, plan, run ID and checkpoints with the final records and verifies
 the final data, including the untouched outside row. All three rehearsals
-passed locally on 2026-11-09.
+passed locally on 2026-12-29.
 
 For an operational upgrade, freeze writers and pause the old controller,
 make and verify a SQLite snapshot using backup tooling, and retain the
 original plan, trust and runtime versions. Install only the new core wheel,
-check the new controller's status, then explicitly resume if the same
+run the new controller's doctor with live checks, then explicitly resume if the same
 target and baseline still verify. If compatibility or scope checks fail,
 stop; preserve both copies and inspect committed work before recovery.

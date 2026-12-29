@@ -55,6 +55,13 @@ def test_recover_previous_wheel_canary_with_original_baseline(conformance_target
     assert before["baseline"]["runtime_signature"]["core"] == "0.1.0"
     with sqlite3.connect(ledger_path) as db:
         assert db.execute("PRAGMA user_version").fetchone()[0] == 0
+    ledger_bytes = ledger_path.read_bytes()
+    diagnosis = json.loads(cli(sys.executable, "doctor", *args, "--check-target", expected=6))
+    assert diagnosis["next_step"]["code"] == "APPROVE_CONTINUATION"
+    assert diagnosis["recorded_status"] == "CANARY_PAUSED"
+    assert ledger_path.read_bytes() == ledger_bytes
+    with sqlite3.connect(ledger_path) as db:
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 0
     cli(sys.executable, "approve-continuation", *args, "--digest", value.id, *operator)
     assert (
         json.loads(cli(sys.executable, "migrate", *args, *flags, "--resume"))["status"]

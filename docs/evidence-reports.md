@@ -27,12 +27,14 @@ python examples/recovery_report.py --output /tmp/partitionguard-evidence
 ```
 
 The directory must not exist. The script operates only on newly generated
-synthetic data inside it. Actual output observed on 2026-11-05:
+synthetic data inside it. Actual output observed on 2026-12-29:
 
 ```text
 SIGKILL after target commit: RUNNING; backfill checkpoint absent
+Doctor after commit gap: RESUME_RECONCILIATION; uncheckpointed assignment identified
 Execution without explicit resume: refused (exit 6)
 Fresh-process resume: COMPLETE; 4 checkpoints
+Doctor after corruption: RECORD_VERIFICATION_FAILURE; recorded COMPLETE state unchanged (exit 6)
 Deliberate target corruption: verification failed (exit 5)
 Explicit resume after corruption: COMPLETE; verification passed
 Exported recovered, corrupted and repaired HTML/JSON evidence snapshots
@@ -42,6 +44,8 @@ Open `repaired.html` to review the final timeline, including the failed
 verification and subsequent reconciliation. Compare it with `recovered.html`
 and `corrupted.html`; these are separate snapshots of the recorded states.
 Equivalent `.json` files and `transcript.txt` are generated alongside them.
+The two `*-doctor.json` files contain [read-only recovery observations](recovery-diagnostics.md),
+including the unchanged recorded COMPLETE state after detecting live corruption.
 The directory also contains disposable working data and the ledger. CI uploads
 only the filtered reports and transcript as `migration-evidence`, not that database
 or ledger. JUnit results remain in the separate `test-results-python-*` artifacts.

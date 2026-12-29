@@ -10,7 +10,7 @@ A useful private report identifies the affected version, adapter, reproducible s
 
 ## Trust boundaries
 
-- An approved plan is bound to its content digest and prepared target. It is not a cryptographic signature from an independent authority.
+- A plan is bound to its content digest and prepared target. Standalone approvals use asserted labels; controlled mode verifies configured SSH reviewer keys over exact prepared receipts. It requires a protected runner and does not authenticate arbitrary executor labels. See [controlled approvals](docs/controlled-approvals.md).
 - The SQLite ledger uses hash-linked events to detect accidental edits. Someone controlling the database and software can rewrite the entire chain. Export digests to independent storage when stronger evidence is required.
 - Installed plugins are trusted executable Python with the process's permissions. Entry-point API checks are compatibility checks, not a sandbox.
 - Database credentials should be scoped to required tables and kept outside plans, committed configuration, and shared logs.

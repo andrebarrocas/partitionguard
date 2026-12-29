@@ -14,6 +14,11 @@ ledger. Recovery checks original source evidence and reconciles/replays supporte
 assignments before final verification. Never restart with a fresh baseline merely
 to bypass drift or an uncertain commit outcome.
 
+Use [read-only recovery diagnostics](recovery-diagnostics.md) to inspect the
+original ledger and optionally check the target before choosing that recovery
+path. Diagnostics never record verification, acknowledge a pause or authorize
+execution; the executor repeats all safety checks.
+
 The engine preserves the original database exception if rollback or lock cleanup
 also fails. If the ledger cannot record the failure, execution stops with an
 explicit warning that its status may be stale. A durable RUNNING/VERIFYING state
@@ -90,8 +95,10 @@ source changes during execution/recovery, and DuckDB/Delta process locks.
 
 Add an execution policy to the existing migration manifest before planning and
 approval. It changes the plan digest and cannot reuse an earlier approval.
-Existing manifests without `execution` retain their original serialization,
-digest and behavior; existing SQLite ledgers require no schema conversion.
+Existing manifests without `execution` retain their original serialization and
+digest. The 0.2.0 controller recognizes version-0 ledgers and marks their layout
+as version 1 without replacing evidence; doctor inspects either version without
+migrating it. See [upgrade compatibility](supported-environments.md).
 
 ```yaml
 execution:
@@ -131,8 +138,10 @@ requires `--resume`, reconciles checkpoints and rechecks canary verification.
 A crash after canary commit but before the pause cannot bypass review: resume
 first reconstructs the verified canary pause. Corrupt canaries fail approval and
 require investigation/reconciliation and a new review. Final `COMPLETE` requires
-the original full-scope policy. Approvals remain self-reported identities, not
-authenticated access controls.
+the original full-scope policy. Standalone approvals and executor labels remain
+self-reported. A protected runner can authenticate reviewer receipts through
+[controlled approvals](controlled-approvals.md); these do not replace deployment
+access controls or independent security review.
 
 ### Cooperative pause and cancellation
 

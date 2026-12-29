@@ -503,6 +503,147 @@ def status(
 
 
 @app.command()
+def doctor(
+    plan_file: Path,
+    ledger: Path = Path(".partitionguard/ledger.sqlite"),
+    check_target: bool = False,
+    connection: str | None = None,
+    json_output: Annotated[bool, typer.Option("--json")] = False,
+):
+    """Diagnose recovery without writes. Live bounded reads require --check-target."""
+    import sqlite3
+    from contextlib import ExitStack
+
+    from .adapters import open_adapter
+    from .diagnostics import diagnose, unavailable
+    from .inspection import InspectionUnavailable, inspect_ledger
+    from .ledger import LedgerIntegrityError
+
+    def inspect():
+        if connection is not None and not check_target:
+            return unavailable(
+                "INVALID_OPTIONS",
+                "--connection requires --check-target.",
+                "Remove the connection option for an offline inspection.",
+                2,
+            )
+        try:
+            p = load_plan(plan_file)
+            if p.blockers or p.migration is None:
+                return unavailable(
+                    "PLAN_BLOCKED",
+                    "This plan cannot reach supported bounded execution.",
+                    "Review plan blockers and the original migration procedure.",
+                    6,
+                )
+        except Exception:
+            return unavailable(
+                "PLAN_INVALID",
+                "The immutable plan could not be validated.",
+                "Supply the original valid plan artifact; do not edit its digest or ledger.",
+                2,
+            )
+        try:
+            policy = ApprovalPolicy.from_environment()
+        except Exception:
+            return unavailable(
+                "POLICY_UNAVAILABLE",
+                "The controlled approval policy cannot be loaded.",
+                "Restore the original protected trust configuration.",
+                6,
+            )
+        try:
+            with inspect_ledger(ledger, secure=policy is not None) as journal:
+                with ExitStack() as stack:
+                    adapter = None
+                    if check_target:
+                        if policy and connection is not None:
+                            return unavailable(
+                                "PROTECTED_CONNECTION_REQUIRED",
+                                "Controlled inspection uses the runner-provided connection.",
+                                "Set the protected runner connection and omit --connection.",
+                                6,
+                            )
+                        selected = connection or os.environ.get("PARTITIONGUARD_CONNECTION")
+                        if not selected:
+                            result = diagnose(p, journal, approval_policy=policy)
+                            result["checks"].append(
+                                {
+                                    "name": "connection",
+                                    "status": "UNKNOWN",
+                                    "code": "CONNECTION_REQUIRED",
+                                    "message": "Live checks require the original target connection.",
+                                }
+                            )
+                            result["next_step"] = {
+                                "code": "CONFIGURE_CONNECTION",
+                                "instruction": "Configure the original target connection and repeat doctor --check-target.",
+                            }
+                            return result
+                        if selected:
+                            try:
+                                adapter = stack.enter_context(
+                                    open_adapter(p.adapter, selected, read_only=True)
+                                )
+                            except Exception:
+                                result = diagnose(p, journal, approval_policy=policy)
+                                result["checks"].append(
+                                    {
+                                        "name": "connection",
+                                        "status": "UNKNOWN",
+                                        "code": "CONNECTION_UNAVAILABLE",
+                                        "message": "The read-only target connection failed; raw driver diagnostics are omitted.",
+                                    }
+                                )
+                                result["next_step"] = {
+                                    "code": "RESTORE_CONNECTION",
+                                    "instruction": "Restore access to the original target, then repeat the live diagnosis.",
+                                }
+                                return result
+                    return diagnose(p, journal, adapter=adapter, approval_policy=policy)
+        except (LedgerIntegrityError, sqlite3.DatabaseError):
+            return unavailable(
+                "LEDGER_INTEGRITY_FAILED",
+                "Ledger integrity or its recorded evidence could not be verified.",
+                "Stop and investigate; restore a verified original snapshot without replacing its baseline.",
+                6,
+            )
+        except InspectionUnavailable:
+            return unavailable(
+                "LEDGER_UNAVAILABLE",
+                "Inspection cannot obtain a supported, bounded ledger snapshot.",
+                "Wait for the controller to stop; check the original ledger, existing lock file, access permissions and snapshot limits.",
+            )
+        except Exception:
+            return unavailable(
+                "INSPECTION_UNAVAILABLE",
+                "The diagnostic could not finish safely; private exception details are omitted.",
+                "Check private ledger access and the supported local environment before retrying.",
+            )
+
+    result = inspect()
+    if json_output:
+        output(result, True)
+    else:
+        typer.echo(f"Recovery diagnosis: {result['assessment']}")
+        typer.echo(f"Recorded state: {result['recorded_status'] or 'unavailable'}")
+        for check in result["checks"]:
+            typer.echo(f"[{check['status']}] {check['code']}: {check['message']}")
+        for action in result["actions"]:
+            typer.echo(
+                f"{action['action_id']}: {action['observation']} (checkpoint={'recorded' if action['checkpoint_recorded'] else 'absent'})"
+            )
+        typer.echo(
+            f"Next step: {result['next_step']['code']} — {result['next_step']['instruction']}"
+        )
+        typer.echo(
+            "Advisory only. Execution must repeat safety checks; keep relevant writers frozen."
+        )
+    if result["exit_code"]:
+        raise typer.Exit(result["exit_code"])
+
+
+@app.command()
 @guarded
 def history(
     ledger: Path = Path(".partitionguard/ledger.sqlite"),

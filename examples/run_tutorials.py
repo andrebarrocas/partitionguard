@@ -177,6 +177,24 @@ def run_scenario(kind: str):
                 ["inject_failure.py", "plan.json", "data.duckdb", "ledger.sqlite"],
                 python_script=True,
             )
+            run(
+                [
+                    "doctor",
+                    "plan.json",
+                    "--ledger",
+                    "ledger.sqlite",
+                    "--check-target",
+                    "--connection",
+                    "data.duckdb",
+                    "--json",
+                ],
+                excerpt=lambda d: {
+                    "assessment": d["assessment"],
+                    "recorded_status": d["recorded_status"],
+                    "checkpoint_counts": d["checkpoint_counts"],
+                    "next_step": d["next_step"]["code"],
+                },
+            )
             apply(resume=True)
             run(
                 ["history", "--ledger", "ledger.sqlite", "--json"],

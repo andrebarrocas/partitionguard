@@ -45,7 +45,7 @@ These are conceptual states; the implementation may store additional attempt-lev
 
 Persist migration/run IDs, plan digest and snapshot, physical target, product versions, operator identity, approval, start/finish timestamps, state transitions, typed actions, attempt numbers, retries, partition checkpoints, failures, verification results, and recovery guidance. Events include duration and structured error context without credentials.
 
-Record new attempts/events instead of erasing failed history. SQLite durability provides local persistence, not tamper-proof third-party attestation. Exported evidence supports review; external signing/immutable storage is separate work. Operator is a supplied identity, not necessarily authenticated identity.
+Record new attempts/events instead of erasing failed history. SQLite durability provides local persistence, not tamper-proof third-party attestation. Exported evidence supports review; signing exports and immutable storage are separate work. Controlled mode authenticates configured SSH reviewer keys over prepared receipts; standalone approval labels and executor identities remain supplied assertions.
 
 ## Recovery contract
 

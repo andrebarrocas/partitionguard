@@ -4,6 +4,11 @@ Changes follow semantic versioning. This file records implemented behavior; road
 
 ## 0.2.0 candidate (unreleased)
 
+- Add advisory `doctor` diagnostics for interrupted runs, checkpoint replay,
+  source/runtime/target drift, approval and pause gates, and failed live policies.
+  Inspect a private ledger copy without schema migration or source sidecar writes;
+  live bounded reads are opt-in. Add JSON/human output and recovery demonstration
+  artifacts; refresh standalone versus controlled approval documentation.
 - Measure DuckDB fingerprint workloads, bound verification sorting and bytes,
   and lower default row limits for new manifests without changing saved digests.
 - Verify SSH signatures over exact prepared run and canary receipts in a
