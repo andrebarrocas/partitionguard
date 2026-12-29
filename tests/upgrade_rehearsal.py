@@ -5,6 +5,7 @@ import os
 import sqlite3
 import subprocess
 import sys
+from contextlib import closing
 
 from infrastructure import owned_postgres as owned_postgres
 from test_storage_conformance import EXPECTED
@@ -53,14 +54,16 @@ def test_recover_previous_wheel_canary_with_original_baseline(conformance_target
     # Read through the old controller before any newer code opens the ledger.
     before = json.loads(cli(old, "status", saved, "--ledger", ledger_path, "--json"))
     assert before["baseline"]["runtime_signature"]["core"] == "0.1.0"
-    with sqlite3.connect(ledger_path) as db:
+    # sqlite3's transaction context does not close the connection. Release each
+    # probe before another controller process opens, checkpoints or upgrades it.
+    with closing(sqlite3.connect(ledger_path)) as db:
         assert db.execute("PRAGMA user_version").fetchone()[0] == 0
     ledger_bytes = ledger_path.read_bytes()
     diagnosis = json.loads(cli(sys.executable, "doctor", *args, "--check-target", expected=6))
     assert diagnosis["next_step"]["code"] == "APPROVE_CONTINUATION"
     assert diagnosis["recorded_status"] == "CANARY_PAUSED"
     assert ledger_path.read_bytes() == ledger_bytes
-    with sqlite3.connect(ledger_path) as db:
+    with closing(sqlite3.connect(ledger_path)) as db:
         assert db.execute("PRAGMA user_version").fetchone()[0] == 0
     cli(sys.executable, "approve-continuation", *args, "--digest", value.id, *operator)
     assert (

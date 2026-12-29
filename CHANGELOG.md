@@ -20,6 +20,8 @@ Changes follow semantic versioning. This file records implemented behavior; road
 
 ### Fixed
 
+- Close SQLite schema-probe connections before handing an upgrade rehearsal
+  back to CLI controllers. Transaction context exit alone leaves them open.
 - Normalize Delta history to the adapter's documented list result for both
   delta-rs 1.6 list and 1.7 iterator APIs. Reproduce the iterator failure in a
   regression test and retain the caller's history limit.

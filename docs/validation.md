@@ -14,7 +14,7 @@ Its `test-results-python-*` artifacts contain JUnit test results and coverage.
 This is statement coverage, not a claim of exhaustive behavior coverage.
 The minimum direct dependency profile passed 374 tests with the same three
 skips in 24.41 seconds. The separate previous-wheel rehearsal passed all
-three backends in 6.81 seconds with the earlier, matching adapter versions.
+three backends in 6.64 seconds with the earlier, matching adapter versions.
 These are individual observations, not benchmark
 comparisons. See [supported environments](supported-environments.md).
 The security tests use real SSH signatures, including run/canary replay rejection
@@ -59,6 +59,10 @@ single tested local environment.
 
 ## Additional checks performed
 
+- The Linux/Python 3.12 upgrade rehearsal exposed schema probes left open
+  across CLI controller processes: SQLite transaction context exit does not
+  close connections. Probes now close explicitly before handoff, preserving the
+  existing assertions for original evidence, unchanged diagnosis and recovery.
 - The current-dependency CI run exposed delta-rs 1.7.0 returning an iterator
   from history, where the adapter promises a list. A new regression reproduced
   the failure before the fix. The adapter now materializes either SDK shape and
