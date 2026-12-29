@@ -1,19 +1,21 @@
 # Validation record
 
 Recorded 2026-12-29 for the public-source 0.2.0 candidate. Results below were
-observed locally using the development environment created on 2026-10-31. For remote results on the revision
+observed locally using a fresh current-dependency environment and the separately
+maintained minimum profile. For remote results on the revision
 being reviewed, inspect the
 [CI workflow](https://github.com/andrebarrocas/partitionguard/actions/workflows/ci.yml?query=branch%3Amain).
 Its `test-results-python-*` artifacts contain JUnit test results and coverage.
 
 ## Complete suite
 
-**372 passed, 3 skipped in 29.72 seconds.** Statement coverage is
+**374 passed, 3 skipped in 37.53 seconds.** Statement coverage is
 **90.7%** (2546 of 2808 statements).
 This is statement coverage, not a claim of exhaustive behavior coverage.
-The minimum direct dependency profile passed 372 tests with the same three
-skips in 26.36 seconds. The separate previous-wheel rehearsal passed all
-three backends in 8.39 seconds. These are individual observations, not benchmark
+The minimum direct dependency profile passed 374 tests with the same three
+skips in 24.41 seconds. The separate previous-wheel rehearsal passed all
+three backends in 6.81 seconds with the earlier, matching adapter versions.
+These are individual observations, not benchmark
 comparisons. See [supported environments](supported-environments.md).
 The security tests use real SSH signatures, including run/canary replay rejection
 and restoring private signed approval evidence from a checked snapshot.
@@ -41,13 +43,13 @@ specific revision; configured jobs alone do not establish that a run passed.
 | Dependency | Tested version |
 | --- | --- |
 | duckdb | 1.5.6 |
-| psycopg | 3.3.6 |
-| deltalake | 1.6.6 |
+| psycopg | 3.3.11 |
+| deltalake | 1.7.0 |
 | pyarrow | 23.0.1 |
-| pydantic | 2.14.2 |
+| pydantic | 2.14.4 |
 | pytest | 9.2.0 |
-| hypothesis | 6.170.14 |
-| boto3 | 1.43.123 |
+| hypothesis | 6.179.0 |
+| boto3 | 1.45.9 |
 | hatchling | 1.33.0 |
 | twine | 6.2.0 |
 
@@ -57,6 +59,12 @@ single tested local environment.
 
 ## Additional checks performed
 
+- The current-dependency CI run exposed delta-rs 1.7.0 returning an iterator
+  from history, where the adapter promises a list. A new regression reproduced
+  the failure before the fix. The adapter now materializes either SDK shape and
+  forwards the requested limit. Both API-shape cases pass, alongside the real
+  history/snapshot test on 1.6.6 and 1.7.0. Delta 1.7.0 emits deprecation warnings from independent test data
+  inspectors that call `to_pyarrow_table`; those inspectors still pass.
 - Twenty-six new diagnostic cases cover offline/human/JSON output, actual
   DuckDB/PostgreSQL/Delta interruption and recovery, the commit/checkpoint gap,
   live corruption without changing recorded COMPLETE, original baseline/runtime/

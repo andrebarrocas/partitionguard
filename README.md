@@ -213,9 +213,9 @@ Local verification on **2026-12-29**, with PostgreSQL enabled:
 
 | Check | Result |
 | --- | --- |
-| Complete test suite | 372 passed, 3 backend-specific skips |
+| Complete test suite | 374 passed, 3 backend-specific skips |
 | Statement coverage | 90.7% |
-| Minimum supported direct dependencies | 372 passed, same 3 expected skips |
+| Minimum supported direct dependencies | 374 passed, same 3 expected skips |
 | 0.1.0 → 0.2.0 upgrade rehearsal | DuckDB, PostgreSQL and Delta recovered without rebaselining |
 | Recovery diagnostics | Read-only observations before resume, after corruption, and on previous-version ledgers passed |
 | Documented tutorials | All 7 executed successfully |
@@ -229,6 +229,8 @@ commit gaps, source/runtime/target drift, canary and approval gates, unknown
 queries, secret filtering, WAL snapshots, symlink refusal and unchanged ledgers
 across all three storage adapters. The upgrade rehearsal additionally checks
 diagnostics against the previous wheel's ledger without changing its schema.
+Two Delta history regressions preserve the adapter's list result across the
+minimum delta-rs 1.6.6 SDK and the current 1.7.0 iterator API.
 Thirty-three operational-control cases cover canary review, final-policy
 enforcement, crash gaps, pause requests, signals, budgets, database timeouts,
 legacy plan compatibility and evidence filtering.

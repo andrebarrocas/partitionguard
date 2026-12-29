@@ -392,7 +392,9 @@ class DeltaAdapter:
         self._assert_latest()
         if limit is not None and limit < 1:
             raise ValueError("History limit must be positive")
-        return self._table.history(limit=limit)
+        # delta-rs 1.6 returns a list; 1.7 returns an iterator. Keep our public
+        # adapter result stable while forwarding the caller's metadata limit.
+        return list(self._table.history(limit=limit))
 
     def snapshot(self, version: int) -> DeltaAdapter:
         self._assert_latest()

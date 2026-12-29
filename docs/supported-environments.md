@@ -9,7 +9,7 @@ not a guarantee for every driver release or every production workload.
 | CPython / macOS | 3.11.14 on ARM64 | Current and minimum profiles, all three storage adapters, and workload measurements |
 | DuckDB | 1.5.6 baseline; `>=1.5.6,<2` | Local files, additive stage and recovery |
 | PostgreSQL | PostgreSQL 14 locally, 16 in CI; psycopg `>=3.2.1,<4` | Real server, transactional additive stage; owned instances for restart tests |
-| Delta Lake | delta-rs 1.6.6, PyArrow 23.0.0 and 23.0.1, DuckDB 1.5.6 | Local physically DATE-partitioned tables; no remote/object-store execution |
+| Delta Lake | delta-rs 1.6.6 and 1.7.0, PyArrow 23.0.0 and 23.0.1, DuckDB 1.5.6 | Local physically DATE-partitioned tables; no remote/object-store execution |
 | AWS | boto3 minimum 1.35.0 and current resolved version | Experimental read-only inventory; stub-tested, not a migration backend |
 | Controlled approvals | POSIX private local storage and OpenSSH `/usr/bin/ssh-keygen` supporting `-Y` | Requires a protected runner and externally administered trust |
 

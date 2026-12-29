@@ -20,6 +20,9 @@ Changes follow semantic versioning. This file records implemented behavior; road
 
 ### Fixed
 
+- Normalize Delta history to the adapter's documented list result for both
+  delta-rs 1.6 list and 1.7 iterator APIs. Reproduce the iterator failure in a
+  regression test and retain the caller's history limit.
 - Preserve original connection failures when rollback or advisory-lock cleanup
   also fails; stop with explicit recovery guidance if failure evidence cannot be
   persisted to an unavailable ledger.

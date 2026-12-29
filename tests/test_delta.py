@@ -95,6 +95,19 @@ def test_bounded_rewrite_and_historical_snapshot(table_path, bounds, operation):
     assert next(r for r in rows if r["event_id"] == 3)["carrier_code_v2"] is None
 
 
+@pytest.mark.parametrize("container", [list, iter], ids=["legacy-list", "current-iterator"])
+def test_history_returns_a_list_for_both_sdk_shapes(table_path, monkeypatch, container):
+    entry = {"version": 0, "operation": "CREATE TABLE"}
+    with DeltaAdapter(str(table_path)) as adapter:
+
+        def history(*, limit):
+            assert limit == 1
+            return container([entry])
+
+        monkeypatch.setattr(adapter._table, "history", history)
+        assert adapter.history(limit=1) == [entry]
+
+
 def test_read_only_and_scope_are_mandatory(table_path, bounds, operation):
     with DeltaAdapter(str(table_path)) as adapter:
         with pytest.raises(ValueError, match="bounded"):
